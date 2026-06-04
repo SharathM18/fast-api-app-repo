@@ -1,0 +1,49 @@
+[project]
+name = "fast-api-app-repo"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "pydantic>=2.8.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.27.0",      # test client for FastAPI
+    "pytest-cov>=5.0.0",  # coverage reports
+    "ruff>=0.6.0",        # linter + formatter (replaces flake8 + black)
+]
+
+# ── Pytest config ──────────────────────────────────────────
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# Markers tell pytest which group a test belongs to
+markers = [
+    "unit: fast tests, no external dependencies",
+    "integration: full HTTP tests against running app",
+]
+# Coverage config
+addopts = "--cov=app --cov-report=lcov:coverage/lcov.info --cov-report=term-missing"
+
+# ── Ruff (linter + formatter) ──────────────────────────────
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]   # errors, pyflakes, imports, upgrades
+
+# ── Coverage ───────────────────────────────────────────────
+[tool.coverage.run]
+source = ["app"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+fail_under = 80   # pipeline fails if coverage drops below 80%
